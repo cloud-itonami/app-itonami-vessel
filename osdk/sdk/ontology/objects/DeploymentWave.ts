@@ -3,7 +3,6 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { VesselRegistryEntry } from './VesselRegistryEntry.js';
 import type { MigrationRecord } from './MigrationRecord.js';
-import type { KotobaArtifact } from './KotobaArtifact.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,21 +18,24 @@ import type {
 
 export namespace DeploymentWave {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'category'
+    | 'completedAt'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isMigrating'
-    | 'migrationStartedAt'
+    | 'initiatedAt'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'rollbackEligible'
     | 'updatedAt'
     | 'validationDigest'
     | 'waveNumber';
 
   export interface Links {
-    readonly kotobaArtifact: $SingleLinkAccessor<KotobaArtifact>;
-    readonly migrationRecord: $SingleLinkAccessor<MigrationRecord>;
+    readonly migrationRecords: MigrationRecord.ObjectSet;
     readonly vesselEntries: VesselRegistryEntry.ObjectSet;
   }
 
@@ -41,9 +43,21 @@ export namespace DeploymentWave {
     /**
      *   property status: active
      *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'Category'
      */
     readonly category: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CompletedAt'
+     */
+    readonly completedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -77,15 +91,27 @@ export namespace DeploymentWave {
     /**
      *   property status: active
      *
-     *   display name: 'IsMigrating'
+     *   display name: 'InitiatedAt'
      */
-    readonly isMigrating: $PropType['boolean'] | undefined;
+    readonly initiatedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'MigrationStartedAt'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly migrationStartedAt: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RollbackEligible'
+     */
+    readonly rollbackEligible: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -134,7 +160,7 @@ export interface DeploymentWave extends $ObjectTypeDefinition {
     strictProps: DeploymentWave.StrictProps;
     requiredProps: 'entityId';
     apiName: 'DeploymentWave';
-    description: 'A deployment wave grouping vessel artifacts for coordinated release and migration.';
+    description: 'A coordinated deployment wave that groups vessel entries for synchronized promotion or rollback.';
     displayName: 'Deployment Wave';
     icon: {
       type: 'blueprint';
@@ -143,14 +169,13 @@ export interface DeploymentWave extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      kotobaArtifact: $ObjectMetadata.Link<KotobaArtifact, false>;
-      migrationRecord: $ObjectMetadata.Link<MigrationRecord, false>;
+      migrationRecords: $ObjectMetadata.Link<MigrationRecord, true>;
       vesselEntries: $ObjectMetadata.Link<VesselRegistryEntry, true>;
     };
     pluralDisplayName: '';
@@ -160,9 +185,21 @@ export interface DeploymentWave extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'Category'
        */
       category: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CompletedAt'
+       */
+      completedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -196,15 +233,27 @@ export interface DeploymentWave extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsMigrating'
+       *   display name: 'InitiatedAt'
        */
-      isMigrating: $PropertyDef<'boolean', 'nullable', 'single'>;
+      initiatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'MigrationStartedAt'
+       *   display name: 'OntologyVerificationState'
        */
-      migrationStartedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RollbackEligible'
+       */
+      rollbackEligible: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *

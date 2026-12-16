@@ -17,17 +17,23 @@ export namespace compileKotobaArtifact {
       nullable: false;
       type: 'string';
     };
-    compiledAt: {
-      displayName: 'CompiledAt';
-      multiplicity: false;
-      nullable: true;
-      type: 'timestamp';
-    };
-    compileStatus: {
-      displayName: 'CompileStatus';
+    artifactSizeBytes: {
+      displayName: 'ArtifactSizeBytes';
       multiplicity: false;
       nullable: false;
+      type: 'integer';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
+    };
+    compileTimestamp: {
+      displayName: 'CompileTimestamp';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -59,10 +65,22 @@ export namespace compileKotobaArtifact {
       nullable: false;
       type: 'string';
     };
-    kotobaDialect: {
-      displayName: 'KotobaDialect';
+    kotobaVersion: {
+      displayName: 'KotobaVersion';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
+      type: 'string';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -77,17 +95,25 @@ export namespace compileKotobaArtifact {
       nullable: false;
       type: 'string';
     };
+    wasmEnabled: {
+      displayName: 'WasmEnabled';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
+    };
   };
 
   /**
-   * Triggers compilation of a Kotoba S-form artifact and updates its compile status.
+   * Triggers compilation of a Kotoba S-form artifact and records the compile timestamp and size.
    */
   export interface Params {
     readonly artifactPath: ActionParam.PrimitiveType<'string'>;
 
-    readonly compiledAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly artifactSizeBytes: ActionParam.PrimitiveType<'integer'>;
 
-    readonly compileStatus: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly compileTimestamp: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -99,17 +125,23 @@ export namespace compileKotobaArtifact {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly kotobaDialect: ActionParam.PrimitiveType<'string'>;
+    readonly kotobaVersion?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
+
+    readonly wasmEnabled?: ActionParam.PrimitiveType<'boolean'> | null;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Triggers compilation of a Kotoba S-form artifact and updates its compile status.
+     * Triggers compilation of a Kotoba S-form artifact and records the compile timestamp and size.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: compileKotobaArtifact.Params,
@@ -124,28 +156,32 @@ export namespace compileKotobaArtifact {
 }
 
 /**
- * Triggers compilation of a Kotoba S-form artifact and updates its compile status.
+ * Triggers compilation of a Kotoba S-form artifact and records the compile timestamp and size.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
  * @param {ActionParam.PrimitiveType<"string">} artifactPath
- * @param {ActionParam.PrimitiveType<"timestamp">} [compiledAt]
- * @param {ActionParam.PrimitiveType<"string">} compileStatus
+ * @param {ActionParam.PrimitiveType<"integer">} artifactSizeBytes
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} compileTimestamp
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} kotobaDialect
+ * @param {ActionParam.PrimitiveType<"string">} [kotobaVersion]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
+ * @param {ActionParam.PrimitiveType<"boolean">} [wasmEnabled]
  */
 export interface compileKotobaArtifact extends ActionDefinition<compileKotobaArtifact.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'compileKotobaArtifact';
-    description: 'Triggers compilation of a Kotoba S-form artifact and updates its compile status.';
+    description: 'Triggers compilation of a Kotoba S-form artifact and records the compile timestamp and size.';
     displayName: 'Compile Kotoba Artifact';
     modifiedEntities: {
       KotobaArtifact: {

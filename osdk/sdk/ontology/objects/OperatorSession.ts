@@ -17,23 +17,33 @@ import type {
 
 export namespace OperatorSession {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isActive'
+    | 'lastActionAt'
+    | 'ontologyVerificationState'
     | 'operatorId'
-    | 'sessionDurationSeconds'
-    | 'startedAt'
+    | 'privileged'
+    | 'repositoryAnchorId'
+    | 'sessionExpiresAt'
+    | 'sessionStartedAt'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly actedOnVessels: VesselRegistryEntry.ObjectSet;
+    readonly vesselRegistryEntry: $SingleLinkAccessor<VesselRegistryEntry>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -67,9 +77,15 @@ export namespace OperatorSession {
     /**
      *   property status: active
      *
-     *   display name: 'IsActive'
+     *   display name: 'LastActionAt'
      */
-    readonly isActive: $PropType['boolean'] | undefined;
+    readonly lastActionAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -79,15 +95,27 @@ export namespace OperatorSession {
     /**
      *   property status: active
      *
-     *   display name: 'SessionDurationSeconds'
+     *   display name: 'Privileged'
      */
-    readonly sessionDurationSeconds: $PropType['integer'] | undefined;
+    readonly privileged: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'StartedAt'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly startedAt: $PropType['timestamp'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SessionExpiresAt'
+     */
+    readonly sessionExpiresAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SessionStartedAt'
+     */
+    readonly sessionStartedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -130,7 +158,7 @@ export interface OperatorSession extends $ObjectTypeDefinition {
     strictProps: OperatorSession.StrictProps;
     requiredProps: 'entityId';
     apiName: 'OperatorSession';
-    description: 'An operator interaction session with the vessel registry system for diagnostics and management.';
+    description: 'An authenticated operator session that authorizes actions against the vessel registry ontology.';
     displayName: 'Operator Session';
     icon: {
       type: 'blueprint';
@@ -139,18 +167,24 @@ export interface OperatorSession extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      actedOnVessels: $ObjectMetadata.Link<VesselRegistryEntry, true>;
+      vesselRegistryEntry: $ObjectMetadata.Link<VesselRegistryEntry, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -184,9 +218,15 @@ export interface OperatorSession extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsActive'
+       *   display name: 'LastActionAt'
        */
-      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      lastActionAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -196,15 +236,27 @@ export interface OperatorSession extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'SessionDurationSeconds'
+       *   display name: 'Privileged'
        */
-      sessionDurationSeconds: $PropertyDef<'integer', 'nullable', 'single'>;
+      privileged: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'StartedAt'
+       *   display name: 'RepositoryAnchorId'
        */
-      startedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SessionExpiresAt'
+       */
+      sessionExpiresAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SessionStartedAt'
+       */
+      sessionStartedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *

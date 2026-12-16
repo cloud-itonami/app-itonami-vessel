@@ -2,107 +2,126 @@
 ; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
 ; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
 
-(ontology cloud.itonami.itonamivesselregistry.ontology
+(ontology cloud.itonami.vesselregistry.ontology
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-vessel")
-  (:iri-base "https://itonami.cloud/ns/itonami-vessel-registry#")
+  (:iri-base "https://itonami.cloud/ns/vessel-registry#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
-  (class :itonami-vessel-registry/VesselRegistryEntry
+  (class :vessel-registry/VesselRegistryEntry
     (:extends [:kotoba/Resource])
-    (:implements [:itonami-vessel-registry/DomainGovernedArtifact])
-    (:primary-key :itonami-vessel-registry/entityId)
-    (:required [:itonami-vessel-registry/entityId :itonami-vessel-registry/vesselName :itonami-vessel-registry/registryVersion :itonami-vessel-registry/isActive :itonami-vessel-registry/lastModified])
-    (:invariant "A VesselStateForm must reference exactly one VesselRegistryEntry and its state fields must be serializable to JSON-LD.")
-    (:meaning "Defines the reactive state schema for a vessel artifact within the Kotoba S-form system."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :vessel-registry/entityId)
+    (:required [:vessel-registry/entityId :vessel-registry/vesselName :vessel-registry/registryVersion :vessel-registry/registrationTimestamp :vessel-registry/active])
+    (:invariant "A VesselRegistryEntry must have egressPermitted=true before transitioning to active state.")
+    (:meaning "Governs the lifecycle transitions of a VesselRegistryEntry from registration through active deployment to deactivation."))
 
-  (class :itonami-vessel-registry/KotobaArtifact
+  (class :vessel-registry/DeploymentWave
     (:extends [:kotoba/Resource])
-    (:implements [:itonami-vessel-registry/DomainGovernedArtifact])
-    (:primary-key :itonami-vessel-registry/entityId)
-    (:required [:itonami-vessel-registry/entityId :itonami-vessel-registry/artifactPath :itonami-vessel-registry/kotobaDialect :itonami-vessel-registry/compileStatus :itonami-vessel-registry/compiledAt])
-    (:invariant "A VesselUiForm must not contain direct references to mutable state; all state access must go through VesselStateForm bindings.")
-    (:meaning "Specifies the user interface layout and interaction bindings for a vessel's desktop view."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :vessel-registry/entityId)
+    (:required [:vessel-registry/entityId :vessel-registry/waveNumber :vessel-registry/category :vessel-registry/initiatedAt :vessel-registry/completedAt :vessel-registry/rollbackEligible])
+    (:invariant "All MigrationRecords linked to a DeploymentWave must share the same completed or pending state.")
+    (:meaning "Ensures that all vessel entries within a DeploymentWave are promoted or rolled back in a coordinated fashion."))
 
-  (class :itonami-vessel-registry/DeploymentWave
+  (class :vessel-registry/KotobaArtifact
     (:extends [:kotoba/Resource])
-    (:implements [:itonami-vessel-registry/DomainGovernedArtifact])
-    (:primary-key :itonami-vessel-registry/entityId)
-    (:required [:itonami-vessel-registry/entityId :itonami-vessel-registry/waveNumber :itonami-vessel-registry/category :itonami-vessel-registry/isMigrating :itonami-vessel-registry/migrationStartedAt])
-    (:invariant "A VesselDesktopForm must compose at least one VesselUiForm and must declare its target DeploymentWave.")
-    (:meaning "Encapsulates the top-level desktop shell configuration including window management and navigation."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :vessel-registry/entityId)
+    (:required [:vessel-registry/entityId :vessel-registry/artifactPath :vessel-registry/compileTimestamp :vessel-registry/artifactSizeBytes :vessel-registry/wasmEnabled :vessel-registry/kotobaVersion])
+    (:invariant "A KotobaArtifact's compileTimestamp must be after its parent VesselRegistryEntry's registrationTimestamp.")
+    (:meaning "Validates that KotobaArtifacts are bound to their source VesselRegistryEntry via validationDigest consistency."))
 
-  (class :itonami-vessel-registry/OperatorSession
+  (class :vessel-registry/MigrationRecord
     (:extends [:kotoba/Resource])
-    (:implements [:itonami-vessel-registry/DomainGovernedArtifact])
-    (:primary-key :itonami-vessel-registry/entityId)
-    (:required [:itonami-vessel-registry/entityId :itonami-vessel-registry/operatorId :itonami-vessel-registry/sessionDurationSeconds :itonami-vessel-registry/isActive :itonami-vessel-registry/startedAt])
-    (:invariant "A RegistryMigrationForm must declare both sourceVersion and targetVersion, and all field mappings must be type-compatible.")
-    (:meaning "Encodes the migration rules and transformation logic between registry versions."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :vessel-registry/entityId)
+    (:required [:vessel-registry/entityId :vessel-registry/migrationStep :vessel-registry/migrationEdnPath :vessel-registry/completed :vessel-registry/completedAt :vessel-registry/validationPassed])
+    (:invariant "An OperatorSession must have sessionExpiresAt > current time to authorize any action.")
+    (:meaning "Enforces that only active OperatorSessions with appropriate privileges may execute registry actions."))
 
-  (class :itonami-vessel-registry/MigrationRecord
+  (class :vessel-registry/OperatorSession
     (:extends [:kotoba/Resource])
-    (:implements [:itonami-vessel-registry/DomainGovernedArtifact])
-    (:primary-key :itonami-vessel-registry/entityId)
-    (:required [:itonami-vessel-registry/entityId :itonami-vessel-registry/sourceVersion :itonami-vessel-registry/targetVersion :itonami-vessel-registry/completionRatio :itonami-vessel-registry/completedAt])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :vessel-registry/entityId)
+    (:required [:vessel-registry/entityId :vessel-registry/operatorId :vessel-registry/sessionStartedAt :vessel-registry/sessionExpiresAt :vessel-registry/privileged :vessel-registry/lastActionAt])
     (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "A record tracking the migration state of vessel artifacts between registry versions."))
+    (:meaning "An authenticated operator session that authorizes actions against the vessel registry ontology."))
 
-  (relation :itonami-vessel-registry/vesselHasKotobaArtifact
-    (:from :itonami-vessel-registry/VesselRegistryEntry)
-    (:to :itonami-vessel-registry/KotobaArtifact)
-    (:foreign-key :itonami-vessel-registry/entityId))
+  (relation :vessel-registry/containsVesselEntry
+    (:from :vessel-registry/DeploymentWave)
+    (:to :vessel-registry/VesselRegistryEntry)
+    (:foreign-key :vessel-registry/entityId))
 
-  (relation :itonami-vessel-registry/deploymentWaveContainsVessel
-    (:from :itonami-vessel-registry/DeploymentWave)
-    (:to :itonami-vessel-registry/VesselRegistryEntry)
-    (:foreign-key :itonami-vessel-registry/entityId))
+  (relation :vessel-registry/tracksMigration
+    (:from :vessel-registry/DeploymentWave)
+    (:to :vessel-registry/MigrationRecord)
+    (:foreign-key :vessel-registry/entityId))
 
-  (relation :itonami-vessel-registry/operatorSessionActedOnVessel
-    (:from :itonami-vessel-registry/OperatorSession)
-    (:to :itonami-vessel-registry/VesselRegistryEntry)
-    (:foreign-key :itonami-vessel-registry/entityId))
+  (relation :vessel-registry/compilesArtifact
+    (:from :vessel-registry/VesselRegistryEntry)
+    (:to :vessel-registry/KotobaArtifact)
+    (:foreign-key :vessel-registry/entityId))
 
-  (relation :itonami-vessel-registry/migrationRecordCoversWave
-    (:from :itonami-vessel-registry/MigrationRecord)
-    (:to :itonami-vessel-registry/DeploymentWave)
-    (:foreign-key :itonami-vessel-registry/entityId))
+  (relation :vessel-registry/authorizedBy
+    (:from :vessel-registry/VesselRegistryEntry)
+    (:to :vessel-registry/OperatorSession)
+    (:foreign-key :vessel-registry/entityId))
 
-  (relation :itonami-vessel-registry/kotobaArtifactBelongsToWave
-    (:from :itonami-vessel-registry/KotobaArtifact)
-    (:to :itonami-vessel-registry/DeploymentWave)
-    (:foreign-key :itonami-vessel-registry/entityId))
+  (relation :vessel-registry/validatesArtifact
+    (:from :vessel-registry/MigrationRecord)
+    (:to :vessel-registry/KotobaArtifact)
+    (:foreign-key :vessel-registry/entityId))
 
-  (action :itonami-vessel-registry/register-vessel-entry
-    (:target :itonami-vessel-registry/VesselRegistryEntry)
+  (cross-relation :vessel-registry/vesselRegistryToRepositoryAnchor
+    (:from :vessel-registry/VesselRegistryEntry)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :vessel-registry/repositoryAnchorId))
+
+  (cross-relation :vessel-registry/vesselRegistryToCanonicalParent
+    (:from :vessel-registry/VesselRegistryEntry)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :vessel-registry/canonicalTargetId))
+
+  (action :vessel-registry/register-vessel-entry
+    (:target :vessel-registry/VesselRegistryEntry)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Creates a new vessel registry entry with initial version and activation state."))
+    (:meaning "Registers a new vessel artifact in the registry with initial validation digest and egress posture."))
 
-  (action :itonami-vessel-registry/compile-kotoba-artifact
-    (:target :itonami-vessel-registry/KotobaArtifact)
+  (action :vessel-registry/deactivate-vessel-entry
+    (:target :vessel-registry/VesselRegistryEntry)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Triggers compilation of a Kotoba S-form artifact and updates its compile status."))
+    (:meaning "Marks a vessel registry entry as inactive, preventing further deployments until reactivated."))
 
-  (action :itonami-vessel-registry/initiate-migration-wave
-    (:target :itonami-vessel-registry/DeploymentWave)
+  (action :vessel-registry/initiate-migration-wave
+    (:target :vessel-registry/DeploymentWave)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Starts the migration process for a deployment wave and records the start timestamp."))
+    (:meaning "Creates and initiates a new deployment wave, linking associated vessel entries and migration records."))
 
-  (action :itonami-vessel-registry/deactivate-vessel-entry
-    (:target :itonami-vessel-registry/VesselRegistryEntry)
+  (action :vessel-registry/complete-migration-record
+    (:target :vessel-registry/MigrationRecord)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Marks a vessel registry entry as inactive, removing it from active deployment pipelines."))
+    (:meaning "Marks a migration step as completed after successful validation and records the completion timestamp."))
 
-  (action :itonami-vessel-registry/complete-migration-record
-    (:target :itonami-vessel-registry/MigrationRecord)
+  (action :vessel-registry/compile-kotoba-artifact
+    (:target :vessel-registry/KotobaArtifact)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Marks a migration record as fully completed and records the completion timestamp."))
+    (:meaning "Triggers compilation of a Kotoba S-form artifact and records the compile timestamp and size."))
 
 )

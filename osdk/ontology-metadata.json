@@ -2,7 +2,7 @@
   "actionTypes": {
     "compile-kotoba-artifact": {
       "apiName": "compile-kotoba-artifact",
-      "description": "Triggers compilation of a Kotoba S-form artifact and updates its compile status.",
+      "description": "Triggers compilation of a Kotoba S-form artifact and records the compile timestamp and size.",
       "displayName": "Compile Kotoba Artifact",
       "operations": [
         {
@@ -20,22 +20,31 @@
           "required": true,
           "typeClasses": []
         },
-        "compileStatus": {
+        "artifactSizeBytes": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "ArtifactSizeBytes",
+          "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "CompileStatus",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
-        "compiledAt": {
+        "compileTimestamp": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "CompiledAt",
-          "required": false,
+          "displayName": "CompileTimestamp",
+          "required": true,
           "typeClasses": []
         },
         "createdAt": {
@@ -127,13 +136,31 @@
             }
           }
         },
-        "kotobaDialect": {
+        "kotobaVersion": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "KotobaDialect",
-          "required": true,
+          "displayName": "KotobaVersion",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -153,6 +180,15 @@
           "displayName": "ValidationDigest",
           "required": true,
           "typeClasses": []
+        },
+        "wasmEnabled": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "WasmEnabled",
+          "required": false,
+          "typeClasses": []
         }
       },
       "rid": "ri.action.compile-kotoba-artifact",
@@ -160,7 +196,7 @@
     },
     "complete-migration-record": {
       "apiName": "complete-migration-record",
-      "description": "Marks a migration record as fully completed and records the completion timestamp.",
+      "description": "Marks a migration step as completed after successful validation and records the completion timestamp.",
       "displayName": "Complete Migration Record",
       "operations": [
         {
@@ -169,6 +205,24 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "completed": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "Completed",
+          "required": true,
+          "typeClasses": []
+        },
         "completedAt": {
           "dataType": {
             "type": "timestamp"
@@ -178,15 +232,6 @@
           "required": false,
           "typeClasses": []
         },
-        "completionRatio": {
-          "dataType": {
-            "type": "double"
-          },
-          "description": "",
-          "displayName": "CompletionRatio",
-          "required": true,
-          "typeClasses": []
-        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -276,22 +321,40 @@
             }
           }
         },
-        "sourceVersion": {
+        "migrationEdnPath": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "SourceVersion",
+          "displayName": "MigrationEdnPath",
           "required": true,
           "typeClasses": []
         },
-        "targetVersion": {
+        "migrationStep": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "MigrationStep",
+          "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "TargetVersion",
-          "required": true,
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -311,6 +374,15 @@
           "displayName": "ValidationDigest",
           "required": true,
           "typeClasses": []
+        },
+        "validationPassed": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "ValidationPassed",
+          "required": false,
+          "typeClasses": []
         }
       },
       "rid": "ri.action.complete-migration-record",
@@ -318,7 +390,7 @@
     },
     "deactivate-vessel-entry": {
       "apiName": "deactivate-vessel-entry",
-      "description": "Marks a vessel registry entry as inactive, removing it from active deployment pipelines.",
+      "description": "Marks a vessel registry entry as inactive, preventing further deployments until reactivated.",
       "displayName": "Deactivate Vessel Entry",
       "operations": [
         {
@@ -327,6 +399,24 @@
         }
       ],
       "parameters": {
+        "active": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "Active",
+          "required": false,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -416,22 +506,22 @@
             }
           }
         },
-        "isActive": {
+        "ontologyVerificationState": {
           "dataType": {
-            "type": "boolean"
+            "type": "string"
           },
           "description": "",
-          "displayName": "IsActive",
-          "required": true,
+          "displayName": "OntologyVerificationState",
+          "required": false,
           "typeClasses": []
         },
-        "lastModified": {
+        "registrationTimestamp": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "LastModified",
-          "required": false,
+          "displayName": "RegistrationTimestamp",
+          "required": true,
           "typeClasses": []
         },
         "registryVersion": {
@@ -441,6 +531,15 @@
           "description": "",
           "displayName": "RegistryVersion",
           "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -476,7 +575,7 @@
     },
     "initiate-migration-wave": {
       "apiName": "initiate-migration-wave",
-      "description": "Starts the migration process for a deployment wave and records the start timestamp.",
+      "description": "Creates and initiates a new deployment wave, linking associated vessel entries and migration records.",
       "displayName": "Initiate Migration Wave",
       "operations": [
         {
@@ -485,6 +584,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "category": {
           "dataType": {
             "type": "string"
@@ -492,6 +600,15 @@
           "description": "",
           "displayName": "Category",
           "required": true,
+          "typeClasses": []
+        },
+        "completedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "CompletedAt",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -583,21 +700,39 @@
             }
           }
         },
-        "isMigrating": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "IsMigrating",
-          "required": true,
-          "typeClasses": []
-        },
-        "migrationStartedAt": {
+        "initiatedAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "MigrationStartedAt",
+          "displayName": "InitiatedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "rollbackEligible": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "RollbackEligible",
           "required": false,
           "typeClasses": []
         },
@@ -634,7 +769,7 @@
     },
     "register-vessel-entry": {
       "apiName": "register-vessel-entry",
-      "description": "Creates a new vessel registry entry with initial version and activation state.",
+      "description": "Registers a new vessel artifact in the registry with initial validation digest and egress posture.",
       "displayName": "Register Vessel Entry",
       "operations": [
         {
@@ -643,6 +778,24 @@
         }
       ],
       "parameters": {
+        "active": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "Active",
+          "required": false,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -732,22 +885,22 @@
             }
           }
         },
-        "isActive": {
+        "ontologyVerificationState": {
           "dataType": {
-            "type": "boolean"
+            "type": "string"
           },
           "description": "",
-          "displayName": "IsActive",
-          "required": true,
+          "displayName": "OntologyVerificationState",
+          "required": false,
           "typeClasses": []
         },
-        "lastModified": {
+        "registrationTimestamp": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "LastModified",
-          "required": false,
+          "displayName": "RegistrationTimestamp",
+          "required": true,
           "typeClasses": []
         },
         "registryVersion": {
@@ -757,6 +910,15 @@
           "description": "",
           "displayName": "RegistryVersion",
           "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -793,117 +955,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-vessel under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "DeploymentWave": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -915,26 +1069,16 @@
           "apiName": "vesselEntries",
           "cardinality": "MANY",
           "displayName": "vesselEntries",
-          "linkTypeRid": "ri.DeploymentWave.deployment-wave-contains-vessel.VesselRegistryEntry",
+          "linkTypeRid": "ri.DeploymentWave.contains-vessel-entry.VesselRegistryEntry",
           "objectTypeApiName": "VesselRegistryEntry",
           "status": "ACTIVE"
         },
         {
-          "apiName": "migrationRecord",
-          "cardinality": "ONE",
-          "displayName": "migrationRecord",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.MigrationRecord.migration-record-covers-wave.DeploymentWave",
+          "apiName": "migrationRecords",
+          "cardinality": "MANY",
+          "displayName": "migrationRecords",
+          "linkTypeRid": "ri.DeploymentWave.tracks-migration.MigrationRecord",
           "objectTypeApiName": "MigrationRecord",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "kotobaArtifact",
-          "cardinality": "ONE",
-          "displayName": "kotobaArtifact",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.KotobaArtifact.kotoba-artifact-belongs-to-wave.DeploymentWave",
-          "objectTypeApiName": "KotobaArtifact",
           "status": "ACTIVE"
         }
       ],
@@ -942,7 +1086,7 @@
         "aliases": [],
         "apiName": "DeploymentWave",
         "datasources": [],
-        "description": "A deployment wave grouping vessel artifacts for coordinated release and migration.",
+        "description": "A coordinated deployment wave that groups vessel entries for synchronized promotion or rollback.",
         "displayName": "Deployment Wave",
         "icon": {
           "color": "#2D72D2",
@@ -952,12 +1096,36 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.DeploymentWave.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "category": {
             "dataType": {
               "type": "string"
             },
             "displayName": "Category",
             "rid": "ri.DeploymentWave.category",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "completedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "CompletedAt",
+            "rid": "ri.DeploymentWave.completedAt",
             "status": {
               "type": "active"
             },
@@ -1024,24 +1192,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isMigrating": {
+          "initiatedAt": {
             "dataType": {
-              "type": "boolean"
+              "type": "timestamp"
             },
-            "displayName": "IsMigrating",
-            "rid": "ri.DeploymentWave.isMigrating",
+            "displayName": "InitiatedAt",
+            "rid": "ri.DeploymentWave.initiatedAt",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "migrationStartedAt": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "MigrationStartedAt",
-            "rid": "ri.DeploymentWave.migrationStartedAt",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.DeploymentWave.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.DeploymentWave.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "rollbackEligible": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "RollbackEligible",
+            "rid": "ri.DeploymentWave.rollbackEligible",
             "status": {
               "type": "active"
             },
@@ -1094,7 +1286,7 @@
     "KotobaArtifact": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1107,16 +1299,17 @@
           "cardinality": "ONE",
           "displayName": "vesselRegistryEntry",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.VesselRegistryEntry.vessel-has-kotoba-artifact.KotobaArtifact",
+          "linkTypeRid": "ri.VesselRegistryEntry.compiles-artifact.KotobaArtifact",
           "objectTypeApiName": "VesselRegistryEntry",
           "status": "ACTIVE"
         },
         {
-          "apiName": "belongingWaves",
-          "cardinality": "MANY",
-          "displayName": "belongingWaves",
-          "linkTypeRid": "ri.KotobaArtifact.kotoba-artifact-belongs-to-wave.DeploymentWave",
-          "objectTypeApiName": "DeploymentWave",
+          "apiName": "migrationRecord",
+          "cardinality": "ONE",
+          "displayName": "migrationRecord",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.MigrationRecord.validates-artifact.KotobaArtifact",
+          "objectTypeApiName": "MigrationRecord",
           "status": "ACTIVE"
         }
       ],
@@ -1124,8 +1317,8 @@
         "aliases": [],
         "apiName": "KotobaArtifact",
         "datasources": [],
-        "description": "A Kotoba S-form specification file used to define vessel state, UI, or desktop behavior.",
-        "displayName": "Kotoba S-Form Artifact",
+        "description": "A compiled Kotoba S-form artifact used in the vessel build pipeline, including WASM modules and state definitions.",
+        "displayName": "Kotoba Artifact",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
@@ -1146,24 +1339,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "compileStatus": {
+          "artifactSizeBytes": {
             "dataType": {
-              "type": "string"
+              "type": "integer"
             },
-            "displayName": "CompileStatus",
-            "rid": "ri.KotobaArtifact.compileStatus",
+            "displayName": "ArtifactSizeBytes",
+            "rid": "ri.KotobaArtifact.artifactSizeBytes",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "compiledAt": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.KotobaArtifact.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "compileTimestamp": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "CompiledAt",
-            "rid": "ri.KotobaArtifact.compiledAt",
+            "displayName": "CompileTimestamp",
+            "rid": "ri.KotobaArtifact.compileTimestamp",
             "status": {
               "type": "active"
             },
@@ -1230,12 +1435,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "kotobaDialect": {
+          "kotobaVersion": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "KotobaDialect",
-            "rid": "ri.KotobaArtifact.kotobaDialect",
+            "displayName": "KotobaVersion",
+            "rid": "ri.KotobaArtifact.kotobaVersion",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.KotobaArtifact.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.KotobaArtifact.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1265,6 +1494,18 @@
             },
             "typeClasses": [],
             "visibility": "NORMAL"
+          },
+          "wasmEnabled": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "WasmEnabled",
+            "rid": "ri.KotobaArtifact.wasmEnabled",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
           }
         },
         "rid": "ri.KotobaArtifact",
@@ -1276,7 +1517,7 @@
     "MigrationRecord": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1285,11 +1526,20 @@
       },
       "linkTypes": [
         {
-          "apiName": "coveredWaves",
-          "cardinality": "MANY",
-          "displayName": "coveredWaves",
-          "linkTypeRid": "ri.MigrationRecord.migration-record-covers-wave.DeploymentWave",
+          "apiName": "deploymentWave",
+          "cardinality": "ONE",
+          "displayName": "deploymentWave",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.DeploymentWave.tracks-migration.MigrationRecord",
           "objectTypeApiName": "DeploymentWave",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "validatedArtifacts",
+          "cardinality": "MANY",
+          "displayName": "validatedArtifacts",
+          "linkTypeRid": "ri.MigrationRecord.validates-artifact.KotobaArtifact",
+          "objectTypeApiName": "KotobaArtifact",
           "status": "ACTIVE"
         }
       ],
@@ -1297,7 +1547,7 @@
         "aliases": [],
         "apiName": "MigrationRecord",
         "datasources": [],
-        "description": "A record tracking the migration state of vessel artifacts between registry versions.",
+        "description": "A record tracking a single migration step within a deployment wave, including completion status and validation results.",
         "displayName": "Migration Record",
         "icon": {
           "color": "#2D72D2",
@@ -1307,24 +1557,36 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "completedAt": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "CompletedAt",
-            "rid": "ri.MigrationRecord.completedAt",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.MigrationRecord.canonicalTargetId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "completionRatio": {
+          "completed": {
             "dataType": {
-              "type": "double"
+              "type": "boolean"
             },
-            "displayName": "CompletionRatio",
-            "rid": "ri.MigrationRecord.completionRatio",
+            "displayName": "Completed",
+            "rid": "ri.MigrationRecord.completed",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "completedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "CompletedAt",
+            "rid": "ri.MigrationRecord.completedAt",
             "status": {
               "type": "active"
             },
@@ -1391,24 +1653,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "sourceVersion": {
+          "migrationEdnPath": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SourceVersion",
-            "rid": "ri.MigrationRecord.sourceVersion",
+            "displayName": "MigrationEdnPath",
+            "rid": "ri.MigrationRecord.migrationEdnPath",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "targetVersion": {
+          "migrationStep": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "MigrationStep",
+            "rid": "ri.MigrationRecord.migrationStep",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "TargetVersion",
-            "rid": "ri.MigrationRecord.targetVersion",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.MigrationRecord.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.MigrationRecord.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1438,6 +1724,18 @@
             },
             "typeClasses": [],
             "visibility": "NORMAL"
+          },
+          "validationPassed": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "ValidationPassed",
+            "rid": "ri.MigrationRecord.validationPassed",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
           }
         },
         "rid": "ri.MigrationRecord",
@@ -1449,7 +1747,7 @@
     "OperatorSession": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1458,10 +1756,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "actedOnVessels",
-          "cardinality": "MANY",
-          "displayName": "actedOnVessels",
-          "linkTypeRid": "ri.OperatorSession.operator-session-acted-on-vessel.VesselRegistryEntry",
+          "apiName": "vesselRegistryEntry",
+          "cardinality": "ONE",
+          "displayName": "vesselRegistryEntry",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.VesselRegistryEntry.authorized-by.OperatorSession",
           "objectTypeApiName": "VesselRegistryEntry",
           "status": "ACTIVE"
         }
@@ -1470,7 +1769,7 @@
         "aliases": [],
         "apiName": "OperatorSession",
         "datasources": [],
-        "description": "An operator interaction session with the vessel registry system for diagnostics and management.",
+        "description": "An authenticated operator session that authorizes actions against the vessel registry ontology.",
         "displayName": "Operator Session",
         "icon": {
           "color": "#2D72D2",
@@ -1480,6 +1779,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.OperatorSession.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1540,12 +1851,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isActive": {
+          "lastActionAt": {
             "dataType": {
-              "type": "boolean"
+              "type": "timestamp"
             },
-            "displayName": "IsActive",
-            "rid": "ri.OperatorSession.isActive",
+            "displayName": "LastActionAt",
+            "rid": "ri.OperatorSession.lastActionAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.OperatorSession.ontologyVerificationState",
             "status": {
               "type": "active"
             },
@@ -1564,24 +1887,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "sessionDurationSeconds": {
+          "privileged": {
             "dataType": {
-              "type": "integer"
+              "type": "boolean"
             },
-            "displayName": "SessionDurationSeconds",
-            "rid": "ri.OperatorSession.sessionDurationSeconds",
+            "displayName": "Privileged",
+            "rid": "ri.OperatorSession.privileged",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "startedAt": {
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.OperatorSession.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "sessionExpiresAt": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "StartedAt",
-            "rid": "ri.OperatorSession.startedAt",
+            "displayName": "SessionExpiresAt",
+            "rid": "ri.OperatorSession.sessionExpiresAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "sessionStartedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "SessionStartedAt",
+            "rid": "ri.OperatorSession.sessionStartedAt",
             "status": {
               "type": "active"
             },
@@ -1622,7 +1969,7 @@
     "VesselRegistryEntry": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1631,29 +1978,46 @@
       },
       "linkTypes": [
         {
-          "apiName": "kotobaArtifacts",
-          "cardinality": "MANY",
-          "displayName": "kotobaArtifacts",
-          "linkTypeRid": "ri.VesselRegistryEntry.vessel-has-kotoba-artifact.KotobaArtifact",
-          "objectTypeApiName": "KotobaArtifact",
-          "status": "ACTIVE"
-        },
-        {
           "apiName": "deploymentWave",
           "cardinality": "ONE",
           "displayName": "deploymentWave",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.DeploymentWave.deployment-wave-contains-vessel.VesselRegistryEntry",
+          "linkTypeRid": "ri.DeploymentWave.contains-vessel-entry.VesselRegistryEntry",
           "objectTypeApiName": "DeploymentWave",
           "status": "ACTIVE"
         },
         {
-          "apiName": "operatorSession",
-          "cardinality": "ONE",
-          "displayName": "operatorSession",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.OperatorSession.operator-session-acted-on-vessel.VesselRegistryEntry",
+          "apiName": "kotobaArtifacts",
+          "cardinality": "MANY",
+          "displayName": "kotobaArtifacts",
+          "linkTypeRid": "ri.VesselRegistryEntry.compiles-artifact.KotobaArtifact",
+          "objectTypeApiName": "KotobaArtifact",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "operatorSessions",
+          "cardinality": "MANY",
+          "displayName": "operatorSessions",
+          "linkTypeRid": "ri.VesselRegistryEntry.authorized-by.OperatorSession",
           "objectTypeApiName": "OperatorSession",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "repositoryAnchor",
+          "cardinality": "ONE",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.vessel-registry-to-repository-anchor.VesselRegistryEntry",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.vessel-registry-to-canonical-parent.VesselRegistryEntry",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -1661,7 +2025,7 @@
         "aliases": [],
         "apiName": "VesselRegistryEntry",
         "datasources": [],
-        "description": "A registered vessel artifact tracked in the Itonami registry with versioning and lifecycle metadata.",
+        "description": "A registered vessel artifact tracked in the Itonami vessel registry with lifecycle state and validation posture.",
         "displayName": "Vessel Registry Entry",
         "icon": {
           "color": "#2D72D2",
@@ -1671,6 +2035,30 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "active": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "Active",
+            "rid": "ri.VesselRegistryEntry.active",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.VesselRegistryEntry.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1731,24 +2119,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isActive": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "IsActive",
-            "rid": "ri.VesselRegistryEntry.isActive",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.VesselRegistryEntry.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "lastModified": {
+          "registrationTimestamp": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "LastModified",
-            "rid": "ri.VesselRegistryEntry.lastModified",
+            "displayName": "RegistrationTimestamp",
+            "rid": "ri.VesselRegistryEntry.registrationTimestamp",
             "status": {
               "type": "active"
             },
@@ -1761,6 +2149,18 @@
             },
             "displayName": "RegistryVersion",
             "rid": "ri.VesselRegistryEntry.registryVersion",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.VesselRegistryEntry.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1809,54 +2209,176 @@
         "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "vesselRegistryGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "vesselRegistryGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.vessel-registry-to-repository-anchor.VesselRegistryEntry",
+          "objectTypeApiName": "VesselRegistryEntry",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "vesselRegistryDomainItems",
+          "cardinality": "MANY",
+          "displayName": "vesselRegistryDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.vessel-registry-to-canonical-parent.VesselRegistryEntry",
+          "objectTypeApiName": "VesselRegistryEntry",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
+      },
+      "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiVessel",
-    "description": "Ontology for managing vessel registry entries, deployment states, and Kotoba S-form artifacts within the Itonami cloud platform.",
-    "displayName": "Itonami Vessel Registry",
+    "description": "Governed ontology for managing vessel registry entries, deployment waves, Kotoba artifacts, migration records, and operator sessions within the Itonami vessel platform.",
+    "displayName": "Vessel Registry Ontology",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-vessel-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },

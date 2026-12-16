@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-vessel under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,7 +128,7 @@ export const objVesselRegistryEntry = defineObject({
   apiName: "VesselRegistryEntry",
   displayName: "Vessel Registry Entry",
   pluralDisplayName: "Vessel Registry Entrys",
-  description: "A registered vessel artifact tracked in the Itonami registry with versioning and lifecycle metadata.",
+  description: "A registered vessel artifact tracked in the Itonami vessel registry with lifecycle state and validation posture.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
@@ -92,35 +136,15 @@ export const objVesselRegistryEntry = defineObject({
     entityId: str(),
     vesselName: str(),
     registryVersion: str(),
-    isActive: bool(),
-    lastModified: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objKotobaArtifact = defineObject({
-  apiName: "KotobaArtifact",
-  displayName: "Kotoba S-Form Artifact",
-  pluralDisplayName: "Kotoba S-Form Artifacts",
-  description: "A Kotoba S-form specification file used to define vessel state, UI, or desktop behavior.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    artifactPath: str(),
-    kotobaDialect: str(),
-    compileStatus: str(),
-    compiledAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    registrationTimestamp: ts(),
+    active: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -130,7 +154,7 @@ export const objDeploymentWave = defineObject({
   apiName: "DeploymentWave",
   displayName: "Deployment Wave",
   pluralDisplayName: "Deployment Waves",
-  description: "A deployment wave grouping vessel artifacts for coordinated release and migration.",
+  description: "A coordinated deployment wave that groups vessel entries for synchronized promotion or rollback.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
@@ -138,35 +162,43 @@ export const objDeploymentWave = defineObject({
     entityId: str(),
     waveNumber: int(),
     category: str(),
-    isMigrating: bool(),
-    migrationStartedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    initiatedAt: ts(),
+    completedAt: ts(),
+    rollbackEligible: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objOperatorSession = defineObject({
-  apiName: "OperatorSession",
-  displayName: "Operator Session",
-  pluralDisplayName: "Operator Sessions",
-  description: "An operator interaction session with the vessel registry system for diagnostics and management.",
+export const objKotobaArtifact = defineObject({
+  apiName: "KotobaArtifact",
+  displayName: "Kotoba Artifact",
+  pluralDisplayName: "Kotoba Artifacts",
+  description: "A compiled Kotoba S-form artifact used in the vessel build pipeline, including WASM modules and state definitions.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    operatorId: str(),
-    sessionDurationSeconds: int(),
-    isActive: bool(),
-    startedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    artifactPath: str(),
+    compileTimestamp: ts(),
+    artifactSizeBytes: int(),
+    wasmEnabled: bool(),
+    kotobaVersion: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -176,50 +208,58 @@ export const objMigrationRecord = defineObject({
   apiName: "MigrationRecord",
   displayName: "Migration Record",
   pluralDisplayName: "Migration Records",
-  description: "A record tracking the migration state of vessel artifacts between registry versions.",
+  description: "A record tracking a single migration step within a deployment wave, including completion status and validation results.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    sourceVersion: str(),
-    targetVersion: str(),
-    completionRatio: dbl(),
+    migrationStep: int(),
+    migrationEdnPath: str(),
+    completed: bool(),
     completedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    validationPassed: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkVesselHasKotobaArtifact = defineLink({
-  apiName: "vesselHasKotobaArtifact",
-  one: {
-    object: objVesselRegistryEntry,
-    metadata: {
-      apiName: "kotobaArtifacts",
-      displayName: "kotobaArtifacts",
-      pluralDisplayName: "kotobaArtifacts",
-      visibility: "NORMAL",
-    },
+export const objOperatorSession = defineObject({
+  apiName: "OperatorSession",
+  displayName: "Operator Session",
+  pluralDisplayName: "Operator Sessions",
+  description: "An authenticated operator session that authorizes actions against the vessel registry ontology.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    operatorId: str(),
+    sessionStartedAt: ts(),
+    sessionExpiresAt: ts(),
+    privileged: bool(),
+    lastActionAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
   },
-  toMany: {
-    object: objKotobaArtifact,
-    metadata: {
-      apiName: "vesselRegistryEntry",
-      displayName: "vesselRegistryEntry",
-      pluralDisplayName: "vesselRegistryEntry",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
 });
 
-export const linkDeploymentWaveContainsVessel = defineLink({
-  apiName: "deploymentWaveContainsVessel",
+export const linkContainsVesselEntry = defineLink({
+  apiName: "containsVesselEntry",
   one: {
     object: objDeploymentWave,
     metadata: {
@@ -241,42 +281,88 @@ export const linkDeploymentWaveContainsVessel = defineLink({
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkOperatorSessionActedOnVessel = defineLink({
-  apiName: "operatorSessionActedOnVessel",
+export const linkTracksMigration = defineLink({
+  apiName: "tracksMigration",
   one: {
-    object: objOperatorSession,
+    object: objDeploymentWave,
     metadata: {
-      apiName: "actedOnVessels",
-      displayName: "actedOnVessels",
-      pluralDisplayName: "actedOnVessels",
+      apiName: "migrationRecords",
+      displayName: "migrationRecords",
+      pluralDisplayName: "migrationRecords",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objVesselRegistryEntry,
+    object: objMigrationRecord,
     metadata: {
-      apiName: "operatorSession",
-      displayName: "operatorSession",
-      pluralDisplayName: "operatorSession",
+      apiName: "deploymentWave",
+      displayName: "deploymentWave",
+      pluralDisplayName: "deploymentWave",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkMigrationRecordCoversWave = defineLink({
-  apiName: "migrationRecordCoversWave",
+export const linkCompilesArtifact = defineLink({
+  apiName: "compilesArtifact",
   one: {
-    object: objMigrationRecord,
+    object: objVesselRegistryEntry,
     metadata: {
-      apiName: "coveredWaves",
-      displayName: "coveredWaves",
-      pluralDisplayName: "coveredWaves",
+      apiName: "kotobaArtifacts",
+      displayName: "kotobaArtifacts",
+      pluralDisplayName: "kotobaArtifacts",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objDeploymentWave,
+    object: objKotobaArtifact,
+    metadata: {
+      apiName: "vesselRegistryEntry",
+      displayName: "vesselRegistryEntry",
+      pluralDisplayName: "vesselRegistryEntry",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkAuthorizedBy = defineLink({
+  apiName: "authorizedBy",
+  one: {
+    object: objVesselRegistryEntry,
+    metadata: {
+      apiName: "operatorSessions",
+      displayName: "operatorSessions",
+      pluralDisplayName: "operatorSessions",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objOperatorSession,
+    metadata: {
+      apiName: "vesselRegistryEntry",
+      displayName: "vesselRegistryEntry",
+      pluralDisplayName: "vesselRegistryEntry",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkValidatesArtifact = defineLink({
+  apiName: "validatesArtifact",
+  one: {
+    object: objMigrationRecord,
+    metadata: {
+      apiName: "validatedArtifacts",
+      displayName: "validatedArtifacts",
+      pluralDisplayName: "validatedArtifacts",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objKotobaArtifact,
     metadata: {
       apiName: "migrationRecord",
       displayName: "migrationRecord",
@@ -287,78 +373,63 @@ export const linkMigrationRecordCoversWave = defineLink({
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkKotobaArtifactBelongsToWave = defineLink({
-  apiName: "kotobaArtifactBelongsToWave",
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "vesselRegistryToRepositoryAnchor",
   one: {
-    object: objKotobaArtifact,
+    object: extRepositoryAnchor as unknown as ObjectType,
     metadata: {
-      apiName: "belongingWaves",
-      displayName: "belongingWaves",
-      pluralDisplayName: "belongingWaves",
+      apiName: "vesselRegistryGovernedRecords",
+      displayName: "vesselRegistryGovernedRecords",
+      pluralDisplayName: "vesselRegistryGovernedRecords",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objDeploymentWave,
+    object: objVesselRegistryEntry,
     metadata: {
-      apiName: "kotobaArtifact",
-      displayName: "kotobaArtifact",
-      pluralDisplayName: "kotobaArtifact",
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "vesselRegistryToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "vesselRegistryDomainItems",
+      displayName: "vesselRegistryDomainItems",
+      pluralDisplayName: "vesselRegistryDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objVesselRegistryEntry,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
 export const actionRegisterVesselEntry = defineCreateObjectAction({
   objectType: objVesselRegistryEntry,
   apiName: "register-vessel-entry",
   displayName: "Register Vessel Entry",
-  description: "Creates a new vessel registry entry with initial version and activation state.",
+  description: "Registers a new vessel artifact in the registry with initial validation digest and egress posture.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     vesselName: reqStr(),
     registryVersion: reqStr(),
-    isActive: reqBool(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionCompileKotobaArtifact = defineCreateObjectAction({
-  objectType: objKotobaArtifact,
-  apiName: "compile-kotoba-artifact",
-  displayName: "Compile Kotoba Artifact",
-  description: "Triggers compilation of a Kotoba S-form artifact and updates its compile status.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    artifactPath: reqStr(),
-    kotobaDialect: reqStr(),
-    compileStatus: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionInitiateMigrationWave = defineCreateObjectAction({
-  objectType: objDeploymentWave,
-  apiName: "initiate-migration-wave",
-  displayName: "Initiate Migration Wave",
-  description: "Starts the migration process for a deployment wave and records the start timestamp.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    waveNumber: reqInt(),
-    category: reqStr(),
-    isMigrating: reqBool(),
+    registrationTimestamp: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -371,13 +442,32 @@ export const actionDeactivateVesselEntry = defineCreateObjectAction({
   objectType: objVesselRegistryEntry,
   apiName: "deactivate-vessel-entry",
   displayName: "Deactivate Vessel Entry",
-  description: "Marks a vessel registry entry as inactive, removing it from active deployment pipelines.",
+  description: "Marks a vessel registry entry as inactive, preventing further deployments until reactivated.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     vesselName: reqStr(),
     registryVersion: reqStr(),
-    isActive: reqBool(),
+    registrationTimestamp: reqTs(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionInitiateMigrationWave = defineCreateObjectAction({
+  objectType: objDeploymentWave,
+  apiName: "initiate-migration-wave",
+  displayName: "Initiate Migration Wave",
+  description: "Creates and initiates a new deployment wave, linking associated vessel entries and migration records.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    waveNumber: reqInt(),
+    category: reqStr(),
+    initiatedAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -390,13 +480,32 @@ export const actionCompleteMigrationRecord = defineCreateObjectAction({
   objectType: objMigrationRecord,
   apiName: "complete-migration-record",
   displayName: "Complete Migration Record",
-  description: "Marks a migration record as fully completed and records the completion timestamp.",
+  description: "Marks a migration step as completed after successful validation and records the completion timestamp.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    sourceVersion: reqStr(),
-    targetVersion: reqStr(),
-    completionRatio: reqDbl(),
+    migrationStep: reqInt(),
+    migrationEdnPath: reqStr(),
+    completed: reqBool(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionCompileKotobaArtifact = defineCreateObjectAction({
+  objectType: objKotobaArtifact,
+  apiName: "compile-kotoba-artifact",
+  displayName: "Compile Kotoba Artifact",
+  description: "Triggers compilation of a Kotoba S-form artifact and records the compile timestamp and size.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    artifactPath: reqStr(),
+    compileTimestamp: reqTs(),
+    artifactSizeBytes: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
