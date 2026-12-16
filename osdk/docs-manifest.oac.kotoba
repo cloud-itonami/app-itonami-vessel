@@ -1,0 +1,24 @@
+; Markdown Documentation OaC Manifest for cloud-itonami/app-itonami-vessel
+; Metadata + SHA-256 index only (full-text-held: false, ADR-0093 safe).
+
+(ontology cloud.itonami.vesselregistry.docs
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:authority "cloud-itonami/app-itonami-vessel")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba"])
+  (:md-count 2)
+  (:full-text-held false)
+
+  (instance :gov/DocumentationArtifact :md/doc-1
+    (:md/path "AGENTS.md")
+    (:md/role :doc)
+    (:md/bytes 1041)
+    (:md/sha256 "ad2383248d4fdf271afbad97e8b6f1276532ac9cb05ec6ba5f4c78ac1de9a3dc"))
+
+  (instance :gov/DocumentationArtifact :md/doc-2
+    (:md/path "docs/operator-quickstart.md")
+    (:md/role :doc)
+    (:md/bytes 5444)
+    (:md/sha256 "609ca8d3dc17b6974285d345ea85ca3bdaf25513b4967385cf20b2879bf1a073"))
+
+)

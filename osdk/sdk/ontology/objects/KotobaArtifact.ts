@@ -2,7 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { VesselRegistryEntry } from './VesselRegistryEntry.js';
-import type { DeploymentWave } from './DeploymentWave.js';
+import type { MigrationRecord } from './MigrationRecord.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,19 +19,23 @@ import type {
 export namespace KotobaArtifact {
   export type PropertyKeys =
     | 'artifactPath'
-    | 'compiledAt'
-    | 'compileStatus'
+    | 'artifactSizeBytes'
+    | 'canonicalTargetId'
+    | 'compileTimestamp'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'kotobaDialect'
+    | 'kotobaVersion'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'wasmEnabled';
 
   export interface Links {
-    readonly belongingWaves: DeploymentWave.ObjectSet;
+    readonly migrationRecord: $SingleLinkAccessor<MigrationRecord>;
     readonly vesselRegistryEntry: $SingleLinkAccessor<VesselRegistryEntry>;
   }
 
@@ -45,15 +49,21 @@ export namespace KotobaArtifact {
     /**
      *   property status: active
      *
-     *   display name: 'CompiledAt'
+     *   display name: 'ArtifactSizeBytes'
      */
-    readonly compiledAt: $PropType['timestamp'] | undefined;
+    readonly artifactSizeBytes: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'CompileStatus'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly compileStatus: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CompileTimestamp'
+     */
+    readonly compileTimestamp: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -87,9 +97,21 @@ export namespace KotobaArtifact {
     /**
      *   property status: active
      *
-     *   display name: 'KotobaDialect'
+     *   display name: 'KotobaVersion'
      */
-    readonly kotobaDialect: $PropType['string'] | undefined;
+    readonly kotobaVersion: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -102,6 +124,12 @@ export namespace KotobaArtifact {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'WasmEnabled'
+     */
+    readonly wasmEnabled: $PropType['boolean'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -132,8 +160,8 @@ export interface KotobaArtifact extends $ObjectTypeDefinition {
     strictProps: KotobaArtifact.StrictProps;
     requiredProps: 'entityId';
     apiName: 'KotobaArtifact';
-    description: 'A Kotoba S-form specification file used to define vessel state, UI, or desktop behavior.';
-    displayName: 'Kotoba S-Form Artifact';
+    description: 'A compiled Kotoba S-form artifact used in the vessel build pipeline, including WASM modules and state definitions.';
+    displayName: 'Kotoba Artifact';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -141,13 +169,13 @@ export interface KotobaArtifact extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      belongingWaves: $ObjectMetadata.Link<DeploymentWave, true>;
+      migrationRecord: $ObjectMetadata.Link<MigrationRecord, false>;
       vesselRegistryEntry: $ObjectMetadata.Link<VesselRegistryEntry, false>;
     };
     pluralDisplayName: '';
@@ -163,15 +191,21 @@ export interface KotobaArtifact extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CompiledAt'
+       *   display name: 'ArtifactSizeBytes'
        */
-      compiledAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      artifactSizeBytes: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'CompileStatus'
+       *   display name: 'CanonicalTargetId'
        */
-      compileStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CompileTimestamp'
+       */
+      compileTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -205,9 +239,21 @@ export interface KotobaArtifact extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'KotobaDialect'
+       *   display name: 'KotobaVersion'
        */
-      kotobaDialect: $PropertyDef<'string', 'nullable', 'single'>;
+      kotobaVersion: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -220,6 +266,12 @@ export interface KotobaArtifact extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'WasmEnabled'
+       */
+      wasmEnabled: $PropertyDef<'boolean', 'nullable', 'single'>;
     };
     rid: 'ri.KotobaArtifact';
     status: 'ACTIVE';
